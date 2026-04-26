@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Misheard Detective - Subtle Interrogation</title>
+    <style>
+        :root {
+            --navy: #001f3f;
+            --gold: #FFD700;
+            --white: #ffffff;
+            --soft-gold: #fff3b0;
+        }
+
+        body {
+            background-color: var(--navy);
+            color: var(--white);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        #game-container {
+            background-color: rgba(255, 255, 255, 0.05);
+            border: 3px solid var(--gold);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 850px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            position: relative;
+        }
+
+        .creator-tag {
+            font-size: 12px;
+            color: var(--soft-gold);
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.8;
+            border-bottom: 1px solid rgba(255, 215, 0, 0.2);
+            padding-bottom: 5px;
+            display: inline-block;
+        }
+
+        .phase-badge {
+            background-color: var(--gold);
+            color: var(--navy);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 15px;
+            display: inline-block;
+        }
+
+        h1 {
+            color: var(--gold);
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            font-size: 18px;
+            color: var(--soft-gold);
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+
+        .audio-box {
+            background: linear-gradient(145deg, #002b55, #001f3f);
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid var(--gold);
+        }
+
+        .audio-box.disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            filter: grayscale(0.5);
+            border-color: #666;
+        }
+
+        .play-icon {
+            font-size: 50px;
+            color: var(--gold);
+        }
+
+        .statement-list {
+            text-align: left;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            border-left: 5px solid var(--gold);
+        }
+
+        .statement-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(255, 215, 0, 0.2);
+        }
+
+        .statement-item:last-child {
+            border-bottom: none;
+        }
+
+        .statement-text {
+            flex: 1;
+            padding-right: 20px;
+            font-size: 18px;
+        }
+
+        .tf-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .tf-btn {
+            background: transparent;
+            border: 2px solid var(--gold);
+            color: var(--gold);
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+            min-width: 70px;
+        }
+
+        .tf-btn.selected {
+            background: var(--gold);
+            color: var(--navy);
+        }
+
+        .tf-btn:disabled {
+            cursor: default;
+            opacity: 0.7;
+        }
+
+        .btn-submit {
+            background-color: var(--gold);
+            color: var(--navy);
+            border: none;
+            padding: 18px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            text-transform: uppercase;
+        }
+
+        .btn-submit:hover:not(:disabled) {
+            background-color: var(--white);
+            transform: translateY(-2px);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        #feedback {
+            margin-top: 25px;
+            min-height: 60px;
+            font-size: 18px;
+            font-weight: bold;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .score-msg { 
+            color: var(--gold); 
+            border: 1px solid var(--gold); 
+            background: rgba(255, 215, 0, 0.1); 
+        }
+
+        .hidden { display: none; }
+
+        #next-phase-btn {
+            background-color: var(--white);
+            color: var(--navy);
+            margin-top: 20px;
+            display: none;
+        }
+
+        #teacher-key {
+            margin-top: 30px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            font-size: 12px;
+            color: var(--soft-gold);
+            text-align: left;
+            border: 1px dashed var(--gold);
+            opacity: 0.1;
+            transition: opacity 0.3s;
+        }
+        #teacher-key:hover {
+            opacity: 1;
+        }
+
+        .progress-indicator {
+            margin-top: 10px;
+            font-size: 14px;
+            color: var(--gold);
+        }
+
+        .speaker-indicator {
+            font-size: 12px;
+            color: var(--gold);
+            margin-bottom: 5px;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <div class="creator-tag">Created by: Muhammad shahzad_utas_ibra_2025-2026</div>
+
+        <div id="game-screen">
+            <div class="phase-badge" id="phase-label">Phase 1</div>
+            <div class="progress-indicator" id="overall-progress">Phase 1 of 4</div>
+            <h1>🕵️ Dialogue Interrogation</h1>
+            <p class="subtitle" id="phase-desc">Two speakers are talking. Identify if the statements are True or False!</p>
+            
+            <div class="audio-box" id="speaker-btn" onclick="playAudio()">
+                <div class="play-icon" id="play-icon">🔊</div>
+                <p id="audio-status">Listen to the Conversation (1 Listen Only)</p>
+                <div id="voice-info" class="speaker-indicator">Finding voices...</div>
+            </div>
+
+            <div id="verdict-content" class="statement-list">
+                <!-- Content generated by JS -->
+            </div>
+
+            <button class="btn-submit" id="submit-btn" onclick="checkVerdicts()">Submit Verdicts</button>
+            <button class="btn-submit" id="next-phase-btn" onclick="loadNextPhase()">Proceed to Next Mission (Teacher Only)</button>
+
+            <div id="feedback" class="hidden"></div>
+
+            <div id="teacher-key">
+                <strong>[TEACHER ONLY] Answer Key (Hover for Answers):</strong><br>
+                <span id="key-text"></span>
+            </div>
+        </div>
+
+        <div id="final-screen" class="hidden">
+            <h1 style="font-size: 48px; color: var(--gold);">MISSION EVALUATION</h1>
+            <p id="final-msg" style="font-size: 24px; margin: 20px 0;"></p>
+            <div id="final-score-box" style="font-size: 60px; font-weight: bold; color: var(--gold); margin-bottom: 30px;"></div>
+            <button class="btn-submit" onclick="location.reload()">Start New Career</button>
+        </div>
+    </div>
+
+    <script>
+        const missions = [
+            {
+                title: "Phase 1: The Pet Choice",
+                description: "Difficulty: Beginner. Natural clarification about animal suitability.",
+                statements: [
+                    { text: "The customer thinks a puppy would be too difficult to manage in her current home.", value: true },
+                    { text: "The shopkeeper claims the turtles are quite loud during the day.", value: false },
+                    { text: "The shop stays open until 8:00 PM tonight.", value: false }
+                ],
+                dialogue: [
+                    { speaker: 1, text: "I've been thinking about getting a puppy. They're so energetic!" },
+                    { speaker: 2, text: "They certainly are, but they do require quite a bit of outdoor space." },
+                    { speaker: 1, text: "That's the issue. My apartment is rather small, so a dog might not be the best fit after all." },
+                    { speaker: 2, text: "We have some desert turtles that just came in. They're incredibly silent pets." },
+                    { speaker: 1, text: "That sounds ideal for my situation. What time are you closing? I'd like to return with my husband." },
+                    { speaker: 2, text: "Usually we're here until 8:00, but there's a staff meeting tonight, so the doors will be locked by 6:00." }
+                ],
+                rate: 0.9
+            },
+            {
+                title: "Phase 2: The Office Log",
+                description: "Difficulty: Intermediate. Subtle naming and inventory check.",
+                statements: [
+                    { text: "The delivery is intended for a manager named Mr. Anderson.", value: false },
+                    { text: "The delivery contains a total of twelve laptops.", value: true },
+                    { text: "The driver requires a signature on a blue document.", value: true }
+                ],
+                dialogue: [
+                    { speaker: 1, text: "Morning! I'm looking for Mr. Anderson's office. I have a heavy box for him." },
+                    { speaker: 2, text: "Anderson? We only have a Henderson on this floor, and he's in Room 4." },
+                    { speaker: 1, text: "Let me check the manifest... Ah, the handwriting is messy, but yes, it's Henderson." },
+                    { speaker: 2, text: "Is this the order for fifteen laptops?" },
+                    { speaker: 1, text: "The box was supposed to have fifteen, but the warehouse only sent twelve this morning." },
+                    { speaker: 2, text: "Right, I'll sign for those then. Where do I need to put my name?" },
+                    { speaker: 1, text: "Please use the blue sheet. The yellow one stays with the driver." }
+                ],
+                rate: 0.95
+            },
+            {
+                title: "Phase 3: The Lab Security Update",
+                description: "Difficulty: Advanced. Professional clarification regarding locations and timing.",
+                statements: [
+                    { text: "The incident was confirmed to have taken place in Laboratory B.", value: false },
+                    { text: "The gas mentioned by the scientist has a noticeable odor.", value: false },
+                    { text: "The fire department took twenty minutes to arrive after being called.", value: true }
+                ],
+                dialogue: [
+                    { speaker: 2, text: "Security update. We're seeing smoke in Laboratory B. Can you confirm?" },
+                    { speaker: 1, text: "I'm checking the thermal cameras... The smoke is actually originating from Laboratory A and moving through the vents." },
+                    { speaker: 2, text: "Understood. Is there a gas leak? Do you detect any fumes?" },
+                    { speaker: 1, text: "The sensors are high, but the gas itself is odorless, making it hard to detect without the equipment." },
+                    { speaker: 2, text: "How long did it take for the emergency team to arrive after your 10:10 call?" },
+                    { speaker: 1, text: "They estimated a five-minute response, but it was 10:30 before the trucks actually pulled up." }
+                ],
+                rate: 1.0
+            },
+            {
+                title: "Phase 4: The Marine Research Dive",
+                description: "Difficulty: Expert. Academic discourse with subtle data corrections.",
+                statements: [
+                    { text: "The submersible team was forced to stop 800 meters short of their target depth.", value: true },
+                    { text: "The creature uses its tail to hunt by sight.", value: false },
+                    { text: "The scientist views the discovery as a standard addition to the records.", value: false }
+                ],
+                dialogue: [
+                    { speaker: 1, text: "Doctor, did the submersible manage to hit the 5,000-meter target in the trench?" },
+                    { speaker: 2, text: "That was the objective, but the hull reached its limit at 4,200 meters, so we had to hold position there." },
+                    { speaker: 1, text: "Even at that depth, you found the new species. Does it use bioluminescence to see in the dark?" },
+                    { speaker: 2, text: "Quite the opposite. Its tail glows specifically to lure smaller prey toward it; it doesn't hunt by sight at all." },
+                    { speaker: 1, text: "Fascinating. So, just another typical deep-sea variety for the archives?" },
+                    { speaker: 2, text: "Hardly. This is a revolutionary discovery that will redefine our current marine records." }
+                ],
+                rate: 1.1
+            }
+        ];
+
+        let currentPhaseIdx = 0;
+        let totalScore = 0;
+        let audioPlayed = false;
+        let studentSelections = [];
+        const synth = window.speechSynthesis;
+        let voice1 = null;
+        let voice2 = null;
+
+        function loadVoices() {
+            const voices = synth.getVoices();
+            if (voices.length === 0) return;
+            const englishVoices = voices.filter(v => v.lang.startsWith('en'));
+            if (englishVoices.length >= 2) {
+                voice1 = englishVoices.find(v => v.name.toLowerCase().includes('female') || v.name.toLowerCase().includes('zira') || v.name.toLowerCase().includes('samantha')) || englishVoices[0];
+                voice2 = englishVoices.find(v => (v.name.toLowerCase().includes('male') || v.name.toLowerCase().includes('david') || v.name.toLowerCase().includes('alex')) && v !== voice1) || englishVoices[1];
+            } else {
+                voice1 = voices[0];
+                voice2 = voices[1] || voices[0];
+            }
+            if (voice1 && voice2) {
+                document.getElementById('voice-info').innerText = `Speakers: ${voice1.name.split(' ')[0]} & ${voice2.name.split(' ')[0]}`;
+            }
+        }
+
+        if (speechSynthesis.onvoiceschanged !== undefined) {
+            speechSynthesis.onvoiceschanged = loadVoices;
+        }
+
+        function setupPhase() {
+            const phase = missions[currentPhaseIdx];
+            document.getElementById('phase-label').innerText = `Phase ${currentPhaseIdx + 1}`;
+            document.getElementById('phase-desc').innerText = phase.description;
+            document.getElementById('overall-progress').innerText = `Phase ${currentPhaseIdx + 1} of ${missions.length}`;
+            
+            const container = document.getElementById('verdict-content');
+            container.innerHTML = '';
+            studentSelections = new Array(phase.statements.length).fill(null);
+
+            phase.statements.forEach((s, i) => {
+                const item = document.createElement('div');
+                item.className = 'statement-item';
+                item.innerHTML = `
+                    <div class="statement-text">${i + 1}. ${s.text}</div>
+                    <div class="tf-buttons">
+                        <button class="tf-btn" id="btn-t-${i}" onclick="selectTF(${i}, true)">TRUE</button>
+                        <button class="tf-btn" id="btn-f-${i}" onclick="selectTF(${i}, false)">FALSE</button>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+
+            document.getElementById('key-text').innerText = phase.statements.map((s, i) => `${i + 1}: ${s.value ? 'T' : 'F'}`).join(' | ');
+            
+            audioPlayed = false;
+            document.getElementById('speaker-btn').classList.remove('disabled');
+            document.getElementById('audio-status').innerText = "Listen to the Conversation (1 Listen Only)";
+            document.getElementById('play-icon').innerText = "🔊";
+            document.getElementById('feedback').classList.add('hidden');
+            document.getElementById('submit-btn').style.display = 'block';
+            document.getElementById('submit-btn').disabled = false;
+            document.getElementById('next-phase-btn').style.display = 'none';
+        }
+
+        function selectTF(index, value) {
+            studentSelections[index] = value;
+            document.getElementById(`btn-t-${index}`).classList.toggle('selected', value === true);
+            document.getElementById(`btn-f-${index}`).classList.toggle('selected', value === false);
+        }
+
+        function playAudio() {
+            if (audioPlayed) return;
+            audioPlayed = true;
+            const btn = document.getElementById('speaker-btn');
+            btn.classList.add('disabled');
+            document.getElementById('audio-status').innerText = "Interrogation in Progress...";
+            document.getElementById('play-icon').innerText = "🎧";
+            if (synth.speaking) synth.cancel();
+            const phase = missions[currentPhaseIdx];
+            let currentLine = 0;
+            function speakLine() {
+                if (currentLine >= phase.dialogue.length) {
+                    document.getElementById('audio-status').innerText = "Evidence Recorded (No Replays)";
+                    return;
+                }
+                const line = phase.dialogue[currentLine];
+                const utterance = new SpeechSynthesisUtterance(line.text);
+                utterance.voice = (line.speaker === 1) ? voice1 : voice2;
+                utterance.rate = phase.rate;
+                utterance.onend = () => { currentLine++; speakLine(); };
+                synth.speak(utterance);
+            }
+            speakLine();
+        }
+
+        function checkVerdicts() {
+            if (studentSelections.includes(null)) {
+                const fb = document.getElementById('feedback');
+                fb.innerText = "⚠️ Detective, all statements require a verdict!";
+                fb.className = "score-msg";
+                fb.classList.remove('hidden');
+                return;
+            }
+            if (synth.speaking) synth.cancel();
+            
+            const phase = missions[currentPhaseIdx];
+            let phaseCorrect = 0;
+            const feedback = document.getElementById('feedback');
+            feedback.classList.remove('hidden');
+
+            phase.statements.forEach((s, i) => {
+                const btnT = document.getElementById(`btn-t-${i}`);
+                const btnF = document.getElementById(`btn-f-${i}`);
+                btnT.disabled = true;
+                btnF.disabled = true;
+                if (studentSelections[i] === s.value) {
+                    phaseCorrect++;
+                }
+            });
+
+            const phaseScore = Math.round((phaseCorrect / phase.statements.length) * 100);
+            totalScore += phaseScore;
+
+            document.getElementById('submit-btn').style.display = 'none';
+            document.getElementById('next-phase-btn').style.display = 'block';
+
+            feedback.innerText = `🔍 Investigation Submitted. Phase Score: ${phaseScore}%. (Teacher: Elicit answers, then click Next)`;
+            feedback.className = "score-msg";
+        }
+
+        function loadNextPhase() {
+            currentPhaseIdx++;
+            if (currentPhaseIdx < missions.length) {
+                setupPhase();
+            } else {
+                showFinal();
+            }
+        }
+
+        function showFinal() {
+            document.getElementById('game-screen').classList.add('hidden');
+            const final = document.getElementById('final-screen');
+            final.classList.remove('hidden');
+            const finalPercentage = Math.round(totalScore / missions.length);
+            document.getElementById('final-score-box').innerText = finalPercentage + "%";
+            let msg = "";
+            if (finalPercentage === 100) msg = "Supreme Interrogator! You caught every subtle detail.";
+            else if (finalPercentage >= 70) msg = "Elite Agent. Your ears are well-trained for complex dialogue.";
+            else if (finalPercentage >= 40) msg = "Special Officer. You got the gist, but some lies were missed.";
+            else msg = "Recruit. The speakers confused you. You need more training!";
+            document.getElementById('final-msg').innerText = msg;
+        }
+
+        window.onload = () => {
+            loadVoices();
+            setupPhase();
+        };
+    </script>
+</body>
+</html>
